@@ -1,0 +1,61 @@
+{
+  "name": "Next.js (Node.js 22)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+
+  "forwardPorts": [3000],
+
+  "containerEnv": {
+    // 1. Claude Code に Bedrock 利用を明示
+    "CLAUDE_CODE_USE_BEDROCK": "1",
+
+    // 2. ホスト(WSL2)の環境変数をコンテナ内へ自動注入
+    "AWS_ACCESS_KEY_ID": "${localEnv:AWS_ACCESS_KEY_ID}",
+    "AWS_SECRET_ACCESS_KEY": "${localEnv:AWS_SECRET_ACCESS_KEY}",
+    "AWS_SESSION_TOKEN": "${localEnv:AWS_SESSION_TOKEN}",
+    "AWS_REGION": "${localEnv:AWS_REGION}",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "${localEnv:ANTHROPIC_DEFAULT_OPUS_MODEL}",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "${localEnv:ANTHROPIC_DEFAULT_SONNET_MODEL}",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "${localEnv:ANTHROPIC_DEFAULT_HAIKU_MODEL}",
+
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}",
+
+    "IS_DOCKER": "true"
+  },
+
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:1": {
+      "installRipgrep": true
+    }
+  },
+
+  "postCreateCommand": "npm install && sudo npm install -g @anthropic-ai/claude-code",
+
+  "remoteUser": "node",
+
+  "mounts": [
+    // 3. ホストの ~/.aws ディレクトリもマウント（Credentialsファイル等の利用にも対応）
+    "source=${localEnv:HOME}/.aws,target=/home/node/.aws,type=bind"
+  ],
+
+  // 権限エラー防止
+  "postStartCommand": "sudo chown -R node:node /home/node/.aws",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-vscode.vscode-typescript-next",
+        "bradlc.vscode-tailwindcss",
+        // ★ Anthropic 公式 Claude 拡張機能を追加
+        "anthropic.claude-code",
+        "saoudrizwan.claude-dev"
+      ],
+      "settings": {
+        // ★ 拡張機能側でも Bedrock プロバイダーを使用する設定（使用する拡張機能の仕様に合わせて指定）
+        "claude.provider": "bedrock",
+        "claude.awsRegion": "${localEnv:AWS_REGION}"
+      }
+    }
+  }
+}
